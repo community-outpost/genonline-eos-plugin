@@ -329,6 +329,23 @@ TEST_CASE(abort_signs_out)
 	CHECK(machine.ProductUserId().empty());
 }
 
+TEST_CASE(sign_in_after_abort_signs_in_another_user)
+{
+	FakeBackend backend;
+	LogRecorder log;
+	LinkedAccountMachine machine(backend, log.Sink());
+	StatusRecorder status;
+	machine.SignIn(kToken, &RecordStatus, &status);
+	machine.OnLoginResult(backend.loginOperations[0], LoginOutcome::Success, kUser);
+	machine.Abort();
+	machine.SignIn(kToken, &RecordStatus, &status);
+	REQUIRE(backend.loginOperations.size() == 2);
+	machine.OnLoginResult(backend.loginOperations[1], LoginOutcome::Success, "other-user");
+	CHECK(machine.IsSignedIn());
+	CHECK(machine.ProductUserId() == "other-user");
+	CHECK(status.results.size() == 2 && status.results[1] == GENONLINE_PLUGIN_TRUE);
+}
+
 TEST_CASE(results_of_another_operation_are_ignored)
 {
 	FakeBackend backend;

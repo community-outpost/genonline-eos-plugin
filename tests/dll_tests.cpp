@@ -173,6 +173,7 @@ TEST_CASE(dll_table_fields_are_complete)
 	{
 		CHECK(linked->structSize == sizeof(GenOnlinePluginLinkedAccountApi));
 		CHECK(linked->version == GENONLINE_PLUGIN_LINKED_ACCOUNT_API_VERSION);
+		CHECK(linked->SignOut != nullptr);
 		CHECK(linked->SignIn != nullptr);
 		CHECK(linked->Refresh != nullptr);
 		CHECK(linked->IsSignedIn != nullptr);
@@ -319,6 +320,20 @@ TEST_CASE(dll_sign_in_without_a_platform_reports_failure_once)
 	CHECK(api.linkedAccount->GetIdentityProof(buffer, sizeof(buffer)) == GENONLINE_PLUGIN_FALSE);
 	CHECK(api.transport->IsAvailable() == GENONLINE_PLUGIN_FALSE);
 	CHECK(api.transport->GetNextPacketSize(GENONLINE_PLUGIN_CHANNEL_GAME) == 0);
+	api.Shutdown();
+}
+
+TEST_CASE(dll_sign_out_without_a_platform_is_safe_and_allows_a_new_sign_in)
+{
+	HostRecorder recorder;
+	GenOnlinePluginApi api;
+	REQUIRE(GetTable(MakeHost(&recorder, kAllCapabilities), &api));
+	api.linkedAccount->SignOut();
+	CHECK(api.linkedAccount->IsSignedIn() == GENONLINE_PLUGIN_FALSE);
+	const int callsBefore = g_statusCalls;
+	api.linkedAccount->SignIn("token", &RecordStatus, &g_statusCalls);
+	CHECK(g_statusCalls == callsBefore + 1);
+	CHECK(g_lastStatus == GENONLINE_PLUGIN_FALSE);
 	api.Shutdown();
 }
 

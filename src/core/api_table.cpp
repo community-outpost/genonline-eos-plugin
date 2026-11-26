@@ -27,6 +27,7 @@ constexpr size_t kFieldEnds[] = {
 	GENONLINE_EOS_FIELD_END(linkedAccount),
 	GENONLINE_EOS_FIELD_END(anticheat),
 	GENONLINE_EOS_FIELD_END(transport),
+	GENONLINE_EOS_FIELD_END(localApi),
 };
 
 #undef GENONLINE_EOS_FIELD_END

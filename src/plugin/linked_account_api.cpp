@@ -135,6 +135,28 @@ public:
 		}
 	}
 
+	// Ends the sign in of the user while the platform keeps running, so a later sign in may belong to another user.
+	void SignOut()
+	{
+		EOS_ProductUserId user = m_localUser;
+		const bool hadUser = m_machine.IsSignedIn() || m_machine.IsBusy();
+		m_machine.Abort();
+		m_localUser = nullptr;
+		m_pendingUser = nullptr;
+		m_continuance = nullptr;
+		if (m_connect != nullptr && user != nullptr)
+		{
+			EOS_Connect_LogoutOptions options = {};
+			options.ApiVersion = EOS_CONNECT_LOGOUT_API_LATEST;
+			options.LocalUserId = user;
+			EOS_Connect_Logout(m_connect, &options, nullptr, &OnLogout);
+		}
+		if (hadUser)
+		{
+			Host().Log(GENONLINE_PLUGIN_LOG_INFO, "Signed out of EOS Connect");
+		}
+	}
+
 	LinkedAccountMachine& Machine()
 	{
 		return m_machine;
@@ -189,6 +211,7 @@ private:
 	static void EOS_CALL OnCreateUser(const EOS_Connect_CreateUserCallbackInfo* info);
 	static void EOS_CALL OnAuthExpiration(const EOS_Connect_AuthExpirationCallbackInfo* info);
 	static void EOS_CALL OnLoginStatusChanged(const EOS_Connect_LoginStatusChangedCallbackInfo* info);
+	static void EOS_CALL OnLogout(const EOS_Connect_LogoutCallbackInfo* info);
 
 	LinkedAccountMachine m_machine;
 	EOS_HConnect m_connect = nullptr;
@@ -272,6 +295,14 @@ void EOS_CALL ConnectModule::OnLoginStatusChanged(const EOS_Connect_LoginStatusC
 	module.TakeUser(info->LocalUserId, ProductUserIdText(info->LocalUserId));
 }
 
+void EOS_CALL ConnectModule::OnLogout(const EOS_Connect_LogoutCallbackInfo* info)
+{
+	if (info != nullptr && info->ResultCode != EOS_EResult::EOS_Success)
+	{
+		Host().Logf(GENONLINE_PLUGIN_LOG_WARNING, "EOS_Connect_Logout failed: %s", EOS_EResult_ToString(info->ResultCode));
+	}
+}
+
 void GENONLINE_PLUGIN_CALL SignIn(const char* token, GenOnlinePluginLinkedAccountStatusFn onStatus, void* userData)
 {
 	try
@@ -296,6 +327,18 @@ void GENONLINE_PLUGIN_CALL Refresh(const char* token, GenOnlinePluginLinkedAccou
 	}
 }
 
+void GENONLINE_PLUGIN_CALL SignOut()
+{
+	try
+	{
+		Module().SignOut();
+	}
+	catch (...)
+	{
+		Host().Log(GENONLINE_PLUGIN_LOG_ERROR, "Sign out failed with an unknown error");
+	}
+}
+
 int32_t GENONLINE_PLUGIN_CALL IsSignedIn()
 {
 	return Module().Machine().IsSignedIn() ? GENONLINE_PLUGIN_TRUE : GENONLINE_PLUGIN_FALSE;
@@ -316,6 +359,7 @@ const GenOnlinePluginLinkedAccountApi kTable = {
 	GENONLINE_PLUGIN_LINKED_ACCOUNT_API_VERSION,
 	&SignIn,
 	&Refresh,
+	&SignOut,
 	&IsSignedIn,
 	&GetPlatformUserId,
 	&GetIdentityProof,
