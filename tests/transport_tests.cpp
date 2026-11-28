@@ -418,11 +418,35 @@ TEST_CASE(established_reports_connected_direct_once)
 	Rig rig;
 	rig.core.StartSignalling(kPeer, kPeerId);
 	rig.core.OnEstablished(kPeer, false);
-	rig.core.OnEstablished(kPeer, true);
+	rig.core.OnEstablished(kPeer, false);
 	REQUIRE(rig.reports.size() == 2);
 	CHECK(rig.reports[1].state == GENONLINE_PLUGIN_CONNECTION_CONNECTED_DIRECT);
 	CHECK(rig.reports[1].genOnlineUserId == kPeerId);
+	CHECK(!rig.core.IsRelayed(kPeer));
+}
+
+TEST_CASE(established_through_a_relay_reports_connected_relayed)
+{
+	Rig rig;
+	rig.core.StartSignalling(kPeer, kPeerId);
+	rig.core.OnEstablished(kPeer, true);
+	rig.core.OnEstablished(kPeer, true);
+	REQUIRE(rig.reports.size() == 2);
+	CHECK(rig.reports[1].state == GENONLINE_PLUGIN_CONNECTION_CONNECTED_RELAYED);
+	CHECK(rig.reports[1].genOnlineUserId == kPeerId);
 	CHECK(rig.core.IsRelayed(kPeer));
+}
+
+TEST_CASE(established_reports_a_change_of_route)
+{
+	Rig rig;
+	rig.core.StartSignalling(kPeer, kPeerId);
+	rig.core.OnEstablished(kPeer, true);
+	rig.core.OnEstablished(kPeer, false);
+	REQUIRE(rig.reports.size() == 3);
+	CHECK(rig.reports[1].state == GENONLINE_PLUGIN_CONNECTION_CONNECTED_RELAYED);
+	CHECK(rig.reports[2].state == GENONLINE_PLUGIN_CONNECTION_CONNECTED_DIRECT);
+	CHECK(!rig.core.IsRelayed(kPeer));
 }
 
 TEST_CASE(established_reports_the_relay_type)

@@ -245,14 +245,14 @@ void TransportCore::OnEstablished(const std::string& productUserId, bool relayed
 	{
 		return;
 	}
-	it->second.relayed = relayed;
-	if (it->second.state == State::Established)
+	if (it->second.state == State::Established && it->second.relayed == relayed)
 	{
 		return;
 	}
+	it->second.relayed = relayed;
 	it->second.state = State::Established;
 	Log(GENONLINE_PLUGIN_LOG_INFO, "P2P connection to " + productUserId + (relayed ? " established through a relay" : " established directly"));
-	Report(productUserId, GENONLINE_PLUGIN_CONNECTION_CONNECTED_DIRECT);
+	Report(productUserId, relayed ? GENONLINE_PLUGIN_CONNECTION_CONNECTED_RELAYED : GENONLINE_PLUGIN_CONNECTION_CONNECTED_DIRECT);
 }
 
 void TransportCore::OnClosed(const std::string& productUserId, bool closedByLocalUser)
