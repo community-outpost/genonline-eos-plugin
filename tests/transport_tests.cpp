@@ -229,6 +229,17 @@ TEST_CASE(latency_smooths_samples)
 	CHECK(latency.Milliseconds() == 40);
 }
 
+TEST_CASE(latency_ignores_probes_sent_before_the_first_reply)
+{
+	LatencyEstimator latency;
+	// The first probes wait for the peer to finish its side of the connection.
+	CHECK(!latency.AddProbe(1000, 1800));
+	CHECK(!latency.AddProbe(1500, 1900));
+	CHECK(latency.Milliseconds() == 0);
+	CHECK(latency.AddProbe(2000, 2090));
+	CHECK(latency.Milliseconds() == 90);
+}
+
 TEST_CASE(latency_ignores_outliers_above_5000_ms)
 {
 	LatencyEstimator latency;
@@ -738,11 +749,15 @@ TEST_CASE(pongs_measure_latency_and_are_never_queued)
 	rig.Connect(kPeer, kPeerId);
 	CHECK(rig.core.Latency(kPeer) == 0);
 	uint8_t probe[kProbeSize];
+	// The first reply carries the time the peer took to finish its side of the connection.
 	EncodeProbe(1000, probe);
-	rig.core.OnPacket(kPeer, GENONLINE_PLUGIN_CHANNEL_PONG, probe, kProbeSize, 1060);
-	CHECK(rig.core.Latency(kPeer) == 60);
+	rig.core.OnPacket(kPeer, GENONLINE_PLUGIN_CHANNEL_PONG, probe, kProbeSize, 1800);
+	CHECK(rig.core.Latency(kPeer) == 0);
 	CHECK(rig.core.Queues().QueuedCount() == 0);
 	EncodeProbe(2000, probe);
+	rig.core.OnPacket(kPeer, GENONLINE_PLUGIN_CHANNEL_PONG, probe, kProbeSize, 2060);
+	CHECK(rig.core.Latency(kPeer) == 60);
+	EncodeProbe(3000, probe);
 	rig.core.OnPacket(kPeer, GENONLINE_PLUGIN_CHANNEL_PONG, probe, kProbeSize, 9000);
 	CHECK(rig.core.Latency(kPeer) == 60);
 	rig.core.OnPacket(kPeer, GENONLINE_PLUGIN_CHANNEL_PONG, kPayload, 3, 9000);

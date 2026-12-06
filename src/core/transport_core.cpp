@@ -293,9 +293,9 @@ void TransportCore::OnPacket(const std::string& productUserId, uint8_t channel, 
 	if (channel == GENONLINE_PLUGIN_CHANNEL_PONG)
 	{
 		uint64_t sentMs = 0;
-		if (connection != m_connections.end() && DecodeProbe(data, length, &sentMs) && sentMs <= nowMs)
+		if (connection != m_connections.end() && DecodeProbe(data, length, &sentMs))
 		{
-			connection->second.latency.AddSample(static_cast<double>(nowMs - sentMs));
+			connection->second.latency.AddProbe(sentMs, nowMs);
 		}
 		return;
 	}

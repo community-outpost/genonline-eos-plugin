@@ -24,6 +24,25 @@ bool LatencyEstimator::AddSample(double roundTripMs)
 	return true;
 }
 
+bool LatencyEstimator::AddProbe(uint64_t sentMs, uint64_t nowMs)
+{
+	if (sentMs > nowMs)
+	{
+		return false;
+	}
+	if (!m_hasReply)
+	{
+		m_hasReply = true;
+		m_firstReplyMs = nowMs;
+		return false;
+	}
+	if (sentMs < m_firstReplyMs)
+	{
+		return false;
+	}
+	return AddSample(static_cast<double>(nowMs - sentMs));
+}
+
 int32_t LatencyEstimator::Milliseconds() const
 {
 	if (!m_hasSample)
