@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
+// The Win32 adapter of the platform layer.
 #include "platform/platform.h"
 
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
 
 namespace genonline_eos

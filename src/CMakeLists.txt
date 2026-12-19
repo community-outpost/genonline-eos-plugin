@@ -31,12 +31,15 @@ add_library(genonline_eos_core STATIC
 target_include_directories(genonline_eos_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(genonline_eos_core PUBLIC GenOnline::PluginApi)
 
-# The one place with operating system calls. The plugin library and the tests both link it.
+# The one place with operating system calls, the adapter the platform profile names. The plugin library and the tests
+# both link it.
+genonline_platform_sources(Platform GENONLINE_EOS_PLATFORM_SOURCES
+    ADAPTER Win32 platform/platform_win32.cpp
+    ADAPTER Null platform/platform_null.cpp)
 add_library(genonline_eos_platform STATIC
-    platform/platform.cpp
+    ${GENONLINE_EOS_PLATFORM_SOURCES}
     platform/platform.h)
 target_include_directories(genonline_eos_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_compile_definitions(genonline_eos_platform PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
 
 # Build settings and credentials go into a generated header in the build folder, never into a tracked file.
 set(GENONLINE_EOS_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -75,9 +78,9 @@ foreach(config RELEASE RELWITHDEBINFO MINSIZEREL DEBUG)
         PDB_OUTPUT_DIRECTORY_${config} "${CMAKE_BINARY_DIR}/pdb")
 endforeach()
 
-# Release builds keep a PDB outside the staged folder for crash reports.
-target_compile_options(genonline_eos PRIVATE $<$<CONFIG:Release>:/Zi>)
-target_link_options(genonline_eos PRIVATE $<$<CONFIG:Release>:/DEBUG /OPT:REF /OPT:ICF>)
+# Release builds add the options of the platform profile.
+target_compile_options(genonline_eos PRIVATE "$<$<CONFIG:Release>:${GENONLINE_EOS_RELEASE_COMPILE_OPTIONS}>")
+target_link_options(genonline_eos PRIVATE "$<$<CONFIG:Release>:${GENONLINE_EOS_RELEASE_LINK_OPTIONS}>")
 
 # Runs on every build: removes stray files from the staged folder and copies the EOS library next to the plugin.
 add_custom_target(genonline_eos_stage
