@@ -6,11 +6,18 @@
 
 - `genonline-plugin-sdk`, by default in `../genonline-plugin-sdk`.
 - EOS SDK 1.18.1 `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal.
-- CMake 3.21+ and MSVC or clang-cl on Windows.
+- CMake 3.21+ and MSVC or clang-cl on Windows, or Clang and Ninja on macOS.
 
 ## Target
 
-Windows x86 only (`genonline_eos.dll` with `EOSSDK-Win32-Shipping.dll`), the platform the game ships on.
+| Platform profile | Plugin | EOS library |
+|---|---|---|
+| `windows`: Windows x86, the platform the game ships on | `genonline_eos.dll` | `EOSSDK-Win32-Shipping.dll` |
+| `macos`: macOS arm64 | `genonline_eos.dylib` | `libEOSSDK-Mac-Shipping.dylib` |
+
+Everything that depends on the platform lives in its profile in `cmake/platform-profiles`: the compiler check, the
+compile options, the files of the EOS SDK, the plugin library settings and the adapter of the platform layer in
+`src/platform`. The build picks the profile of the system it runs on, or the one in `GENONLINE_PLATFORM`.
 
 ## Build
 
@@ -24,6 +31,7 @@ ctest --preset <preset>
 |---|---|
 | `win32-msvc` | MSVC |
 | `win32-clang` | clang-cl |
+| `macos-arm64` | Clang |
 
 `win32-clang` needs the Visual Studio component "MSBuild support for LLVM (clang-cl) toolset". Output goes to `build/<preset>/`.
 

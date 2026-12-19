@@ -42,6 +42,22 @@
         "value": "ClangCL",
         "strategy": "set"
       }
+    },
+    {
+      "name": "macos-arm64",
+      "displayName": "macOS arm64, Clang",
+      "inherits": "base",
+      "generator": "Ninja",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_OSX_ARCHITECTURES": "arm64",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "13.3"
+      }
     }
   ],
   "buildPresets": [
@@ -54,6 +70,10 @@
       "name": "win32-clang",
       "configurePreset": "win32-clang",
       "configuration": "Release"
+    },
+    {
+      "name": "macos-arm64",
+      "configurePreset": "macos-arm64"
     }
   ],
   "testPresets": [
@@ -69,6 +89,13 @@
       "name": "win32-clang",
       "configurePreset": "win32-clang",
       "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "macos-arm64",
+      "configurePreset": "macos-arm64",
       "output": {
         "outputOnFailure": true
       }

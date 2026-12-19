@@ -34,8 +34,15 @@ jobs:
           # Windows x86, the target the game ships, with both Windows compilers.
           - preset: win32-msvc
             os: windows-latest
+            eos_sdk_files: Include/eos_sdk.h Bin/EOSSDK-Win32-Shipping.dll Lib/EOSSDK-Win32-Shipping.lib
           - preset: win32-clang
             os: windows-latest
+            eos_sdk_files: Include/eos_sdk.h Bin/EOSSDK-Win32-Shipping.dll Lib/EOSSDK-Win32-Shipping.lib
+          # macOS on Apple silicon. Its preset builds with Ninja.
+          - preset: macos-arm64
+            os: macos-15
+            tools: brew install ninja
+            eos_sdk_files: Include/eos_sdk.h Bin/libEOSSDK-Mac-Shipping.dylib
     defaults:
       run:
         shell: bash
@@ -53,6 +60,10 @@ jobs:
           ssh-key: ${{ secrets.SDK_DEPLOY_KEY }}
           path: genonline-plugin-sdk
           persist-credentials: false
+
+      - name: Install the build tools of the preset
+        if: matrix.tools
+        run: ${{ matrix.tools }}
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -80,7 +91,7 @@ jobs:
           oras pull "$EOS_SDK_PACKAGE@$EOS_SDK_DIGEST" --output "$download" > /dev/null
           oras logout ghcr.io > /dev/null
           python genonline-eos-plugin/.github/scripts/unpack_eos_sdk.py \
-            "$download/$EOS_SDK_ZIP" "$EOS_SDK_ZIP_SHA256" genonline-eos-plugin/EOS
+            "$download/$EOS_SDK_ZIP" "$EOS_SDK_ZIP_SHA256" genonline-eos-plugin/EOS ${{ matrix.eos_sdk_files }}
           rm -rf "$download"
 
       - name: Configure

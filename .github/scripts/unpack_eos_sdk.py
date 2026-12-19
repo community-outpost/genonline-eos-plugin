@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-# Checks the pinned SHA-256 of the EOS SDK zip, unpacks it and checks that it holds the Windows x86 files.
+# Checks the pinned SHA-256 of the EOS SDK zip, unpacks it and checks that it holds the files the preset builds with.
 #
-# python unpack_eos_sdk.py <zip> <expected sha256> <destination folder>
+# python unpack_eos_sdk.py <zip> <expected sha256> <destination folder> <required file>...
 #
 # The script prints no file list, so the SDK contents never reach the build log.
 
@@ -9,8 +9,6 @@ import hashlib
 import sys
 import zipfile
 from pathlib import Path
-
-REQUIRED_FILES = ["Include/eos_sdk.h", "Bin/EOSSDK-Win32-Shipping.dll", "Lib/EOSSDK-Win32-Shipping.lib"]
 
 
 def sha256_of(path: Path) -> str:
@@ -22,12 +20,13 @@ def sha256_of(path: Path) -> str:
 
 
 def main() -> int:
-    if len(sys.argv) != 4:
-        print("usage: unpack_eos_sdk.py <zip> <expected sha256> <destination folder>", file=sys.stderr)
+    if len(sys.argv) < 5:
+        print("usage: unpack_eos_sdk.py <zip> <expected sha256> <destination folder> <required file>...", file=sys.stderr)
         return 2
     archive = Path(sys.argv[1])
     expected = sys.argv[2].strip().lower()
     destination = Path(sys.argv[3])
+    required_files = sys.argv[4:]
 
     if not archive.is_file():
         print(f"The package holds no {archive.name}", file=sys.stderr)
@@ -48,11 +47,11 @@ def main() -> int:
                 return 1
         content.extractall(root)
 
-    missing = [name for name in REQUIRED_FILES if not (root / name).is_file()]
+    missing = [name for name in required_files if not (root / name).is_file()]
     if missing:
-        print(f"The EOS SDK lacks {', '.join(missing)} for Windows x86", file=sys.stderr)
+        print(f"The EOS SDK lacks {', '.join(missing)}", file=sys.stderr)
         return 1
-    print("The EOS SDK for Windows x86 is ready")
+    print("The EOS SDK is ready")
     return 0
 
 
