@@ -37,5 +37,10 @@ bool RunsUnderWine()
 	return false;
 }
 
+std::string EnvironmentVariable(const char*)
+{
+	return std::string();
+}
+
 } // namespace platform
 } // namespace genonline_eos

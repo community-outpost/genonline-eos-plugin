@@ -6,6 +6,8 @@
 #define NOMINMAX
 #include <windows.h>
 
+#include <cstdlib>
+
 namespace genonline_eos
 {
 namespace platform
@@ -100,6 +102,19 @@ bool RunsUnderWine()
 {
 	const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
 	return ntdll != nullptr && GetProcAddress(ntdll, "wine_get_version") != nullptr;
+}
+
+std::string EnvironmentVariable(const char* name)
+{
+	char* value = nullptr;
+	size_t length = 0;
+	if (_dupenv_s(&value, &length, name) != 0 || value == nullptr)
+	{
+		return std::string();
+	}
+	std::string result(value);
+	std::free(value);
+	return result;
 }
 
 } // namespace platform
