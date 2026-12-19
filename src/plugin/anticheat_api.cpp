@@ -187,7 +187,7 @@ public:
 		options.ApiVersion = EOS_ANTICHEATCLIENT_REGISTERPEER_API_LATEST;
 		options.PeerHandle = ToClientHandle(handle);
 		options.ClientType = protectedClient ? EOS_EAntiCheatCommonClientType::EOS_ACCCT_ProtectedClient : EOS_EAntiCheatCommonClientType::EOS_ACCCT_UnprotectedClient;
-		options.ClientPlatform = EOS_EAntiCheatCommonClientPlatform::EOS_ACCCP_Windows;
+		options.ClientPlatform = EOS_EAntiCheatCommonClientPlatform::EOS_ACCCP_Unknown;
 		options.AuthenticationTimeout = authenticationTimeoutSeconds;
 		options.AccountId_DEPRECATED = nullptr;
 		options.IpAddress = nullptr;

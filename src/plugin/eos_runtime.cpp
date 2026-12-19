@@ -13,7 +13,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <cstdlib>
 #include <string>
 
 namespace genonline_eos
@@ -30,20 +29,7 @@ uint64_t NowMs()
 
 bool WantsVerboseP2pLog()
 {
-#if defined(_WIN32)
-	char* value = nullptr;
-	size_t length = 0;
-	if (_dupenv_s(&value, &length, "GENONLINE_EOS_LOG_P2P") != 0 || value == nullptr)
-	{
-		return false;
-	}
-	const bool verbose = std::string(value) == "verbose";
-	std::free(value);
-	return verbose;
-#else
-	const char* value = std::getenv("GENONLINE_EOS_LOG_P2P");
-	return value != nullptr && std::string(value) == "verbose";
-#endif
+	return platform::EnvironmentVariable("GENONLINE_EOS_LOG_P2P") == "verbose";
 }
 
 
