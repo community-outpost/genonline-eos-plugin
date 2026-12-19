@@ -35,6 +35,7 @@ target_link_libraries(genonline_eos_core PUBLIC GenOnline::PluginApi)
 # both link it.
 genonline_platform_sources(Platform GENONLINE_EOS_PLATFORM_SOURCES
     ADAPTER Win32 platform/platform_win32.cpp
+    ADAPTER Dlopen platform/platform_dlopen.cpp
     ADAPTER Null platform/platform_null.cpp)
 add_library(genonline_eos_platform STATIC
     ${GENONLINE_EOS_PLATFORM_SOURCES}
@@ -64,6 +65,7 @@ target_link_libraries(genonline_eos PRIVATE genonline_eos_core genonline_eos_pla
 # The library name equals the folder name. The staged folder holds only files the manifest lists, so the import library
 # and the PDB go elsewhere.
 set_target_properties(genonline_eos PROPERTIES
+    PREFIX ""
     OUTPUT_NAME genonline_eos
     RUNTIME_OUTPUT_DIRECTORY "${GENONLINE_EOS_STAGE_DIR}"
     LIBRARY_OUTPUT_DIRECTORY "${GENONLINE_EOS_STAGE_DIR}"
@@ -77,6 +79,11 @@ foreach(config RELEASE RELWITHDEBINFO MINSIZEREL DEBUG)
         ARCHIVE_OUTPUT_DIRECTORY_${config} "${CMAKE_BINARY_DIR}/lib"
         PDB_OUTPUT_DIRECTORY_${config} "${CMAKE_BINARY_DIR}/pdb")
 endforeach()
+
+# The plugin library finds the EOS library through the run path that the platform profile names, if it names one.
+set_target_properties(genonline_eos PROPERTIES
+    BUILD_WITH_INSTALL_RPATH ON
+    INSTALL_RPATH "${GENONLINE_EOS_LIBRARY_RUN_PATH}")
 
 # Release builds add the options of the platform profile.
 target_compile_options(genonline_eos PRIVATE "$<$<CONFIG:Release>:${GENONLINE_EOS_RELEASE_COMPILE_OPTIONS}>")

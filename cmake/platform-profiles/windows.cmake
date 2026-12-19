@@ -17,6 +17,9 @@ set(GENONLINE_EOS_COMPILE_OPTIONS /W4 /permissive- /utf-8)
 set(GENONLINE_EOS_SDK_RUNTIME_FILE Bin/EOSSDK-Win32-Shipping.dll)
 set(GENONLINE_EOS_SDK_IMPORT_FILE Lib/EOSSDK-Win32-Shipping.lib)
 
+# The Win32 adapter loads the EOS library from the folder of the plugin library through the altered search path.
+set(GENONLINE_EOS_LIBRARY_RUN_PATH "")
+
 # Release builds keep a PDB outside the staged folder for crash reports.
 set(GENONLINE_EOS_RELEASE_COMPILE_OPTIONS /Zi)
 set(GENONLINE_EOS_RELEASE_LINK_OPTIONS /DEBUG /OPT:REF /OPT:ICF)
