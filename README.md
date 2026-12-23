@@ -5,8 +5,8 @@
 ## Requirements
 
 - `genonline-plugin-sdk`, by default in `../genonline-plugin-sdk`.
-- The EOS SDK `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal. 1.18.1 for Windows x86, 1.20.1 for Windows x64 and macOS. EOS SDK 1.20 ships no x86 libraries.
-- CMake 3.21+ and MSVC or clang-cl on Windows, or Clang and Ninja on macOS.
+- The EOS SDK `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal. 1.18.1 for Windows x86, 1.20.1 for Windows x64, macOS and Linux. EOS SDK 1.20 ships no x86 libraries.
+- CMake 3.21+ and MSVC or clang-cl on Windows, Clang and Ninja on macOS, or GCC or Clang on Linux.
 
 ## Target
 
@@ -15,6 +15,7 @@
 | `windows`: Windows x86, the platform the game ships on | `genonline_eos.dll` | `EOSSDK-Win32-Shipping.dll` |
 | `windows`: Windows x64, for the 64-bit bgfx client | `genonline_eos.dll` | `EOSSDK-Win64-Shipping.dll` |
 | `macos`: macOS arm64 | `genonline_eos.dylib` | `libEOSSDK-Mac-Shipping.dylib` |
+| `linux`: Linux x64 | `genonline_eos.so` | `libEOSSDK-Linux-Shipping.so` |
 
 Everything that depends on the platform lives in its profile in `cmake/platform-profiles`: the compiler check, the
 compile options, the files of the EOS SDK, the plugin library settings and the adapter of the platform layer in
@@ -35,6 +36,7 @@ ctest --preset <preset>
 | `win64-msvc` | MSVC, x64 |
 | `win64-clang` | clang-cl, x64 |
 | `macos-arm64` | Clang, arm64 |
+| `linux-x64` | the default compiler, x64 |
 
 The clang presets need the Visual Studio component "MSBuild support for LLVM (clang-cl) toolset". Output goes to `build/<preset>/`.
 

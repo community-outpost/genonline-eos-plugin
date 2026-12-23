@@ -55,3 +55,14 @@ add_test(NAME package.staged_folder_matches_the_manifest
         "-DEOS_FILE=$<TARGET_FILE_NAME:eos_sdk>"
         "-DPLUGIN_VERSION=${GENONLINE_EOS_VERSION}"
         -P "${PROJECT_SOURCE_DIR}/cmake/CheckStagedPlugin.cmake")
+
+# On Linux the plugin needs only glibc and the EOS library, found through its own folder.
+if (GENONLINE_PLATFORM STREQUAL "linux")
+    find_program(GENONLINE_EOS_READELF NAMES readelf llvm-readelf REQUIRED)
+    add_test(NAME package.plugin_needs_only_glibc_and_eos
+        COMMAND "${CMAKE_COMMAND}"
+            "-DREADELF=${GENONLINE_EOS_READELF}"
+            "-DPLUGIN=$<TARGET_FILE:genonline_eos>"
+            "-DEOS_FILE=$<TARGET_FILE_NAME:eos_sdk>"
+            -P "${PROJECT_SOURCE_DIR}/cmake/CheckPluginDependencies.cmake")
+endif()
