@@ -5,13 +5,16 @@
 ## Requirements
 
 - `genonline-plugin-sdk`, by default in `../genonline-plugin-sdk`.
-- The EOS SDK `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal. 1.18.1 for x86, 1.20.1 for x64. EOS SDK 1.20 ships no x86 libraries.
-- CMake 3.21+ and MSVC or clang-cl on Windows.
+- The EOS SDK `Include`, `Lib` and `Bin` in `EOS/`, from the Epic developer portal. 1.18.1 for Windows x86, 1.20.1 for Windows and Linux x64. EOS SDK 1.20 ships no x86 libraries.
+- CMake 3.21+, and MSVC or clang-cl on Windows, or GCC or Clang on Linux.
 
 ## Target
 
 - Windows x86 (`genonline_eos.dll` with `EOSSDK-Win32-Shipping.dll`), the platform the game ships on.
 - Windows x64 (`genonline_eos.dll` with `EOSSDK-Win64-Shipping.dll`), for the 64-bit bgfx client.
+- Linux x64 (`genonline_eos.so` with `libEOSSDK-Linux-Shipping.so`), for the native Linux client. Easy Anti-Cheat also needs Linux turned on for the product in the developer portal.
+
+The Windows builds register every peer as a Windows player, which has to change before Windows and Linux players meet with the anticheat on.
 
 ## Build
 
@@ -27,6 +30,7 @@ ctest --preset <preset>
 | `win32-clang` | clang-cl, x86 |
 | `win64-msvc` | MSVC, x64 |
 | `win64-clang` | clang-cl, x64 |
+| `linux-x64` | the default compiler, x64 |
 
 The clang presets need the Visual Studio component "MSBuild support for LLVM (clang-cl) toolset". Output goes to `build/<preset>/`.
 

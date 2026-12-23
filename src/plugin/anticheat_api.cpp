@@ -187,7 +187,12 @@ public:
 		options.ApiVersion = EOS_ANTICHEATCLIENT_REGISTERPEER_API_LATEST;
 		options.PeerHandle = ToClientHandle(handle);
 		options.ClientType = protectedClient ? EOS_EAntiCheatCommonClientType::EOS_ACCCT_ProtectedClient : EOS_EAntiCheatCommonClientType::EOS_ACCCT_UnprotectedClient;
+#if defined(_WIN32)
 		options.ClientPlatform = EOS_EAntiCheatCommonClientPlatform::EOS_ACCCP_Windows;
+#else
+		// The host does not report the platform of a peer.
+		options.ClientPlatform = EOS_EAntiCheatCommonClientPlatform::EOS_ACCCP_Unknown;
+#endif
 		options.AuthenticationTimeout = authenticationTimeoutSeconds;
 		options.AccountId_DEPRECATED = nullptr;
 		options.IpAddress = nullptr;

@@ -36,7 +36,11 @@ add_library(genonline_eos_platform STATIC
     platform/platform.cpp
     platform/platform.h)
 target_include_directories(genonline_eos_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_compile_definitions(genonline_eos_platform PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+if (WIN32)
+    target_compile_definitions(genonline_eos_platform PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+else()
+    target_link_libraries(genonline_eos_platform PRIVATE ${CMAKE_DL_LIBS})
+endif()
 
 # Build settings and credentials go into a generated header in the build folder, never into a tracked file.
 set(GENONLINE_EOS_GENERATED_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -58,9 +62,10 @@ add_library(genonline_eos SHARED
 target_include_directories(genonline_eos PRIVATE "${GENONLINE_EOS_GENERATED_DIR}")
 target_link_libraries(genonline_eos PRIVATE genonline_eos_core genonline_eos_platform Eos::Sdk)
 
-# The library name equals the folder name. The staged folder holds only files the manifest lists, so the import library
+# The library name equals the folder name on every target, so there is no lib prefix. The staged folder holds only files the manifest lists, so the import library
 # and the PDB go elsewhere.
 set_target_properties(genonline_eos PROPERTIES
+    PREFIX ""
     OUTPUT_NAME genonline_eos
     RUNTIME_OUTPUT_DIRECTORY "${GENONLINE_EOS_STAGE_DIR}"
     LIBRARY_OUTPUT_DIRECTORY "${GENONLINE_EOS_STAGE_DIR}"
@@ -75,9 +80,20 @@ foreach(config RELEASE RELWITHDEBINFO MINSIZEREL DEBUG)
         PDB_OUTPUT_DIRECTORY_${config} "${CMAKE_BINARY_DIR}/pdb")
 endforeach()
 
-# Release builds keep a PDB outside the staged folder for crash reports.
-target_compile_options(genonline_eos PRIVATE $<$<CONFIG:Release>:/Zi>)
-target_link_options(genonline_eos PRIVATE $<$<CONFIG:Release>:/DEBUG /OPT:REF /OPT:ICF>)
+if (GENONLINE_EOS_LINUX)
+    set_target_properties(genonline_eos PROPERTIES
+        BUILD_WITH_INSTALL_RPATH ON
+        INSTALL_RPATH "$ORIGIN")
+    # A missing symbol fails the link instead of the load. libstdc++ and libgcc are linked in and kept private, so the
+    # plugin needs only glibc and the EOS library at run time. The old tag makes the loader look next to the plugin before
+    # LD_LIBRARY_PATH, which could name another EOS library.
+    target_link_options(genonline_eos PRIVATE "LINKER:--no-undefined" "LINKER:--disable-new-dtags"
+        -static-libstdc++ -static-libgcc "LINKER:--exclude-libs,ALL")
+else()
+    # Release builds keep a PDB outside the staged folder for crash reports.
+    target_compile_options(genonline_eos PRIVATE $<$<CONFIG:Release>:/Zi>)
+    target_link_options(genonline_eos PRIVATE $<$<CONFIG:Release>:/DEBUG /OPT:REF /OPT:ICF>)
+endif()
 
 # Runs on every build: removes stray files from the staged folder and copies the EOS library next to the plugin.
 add_custom_target(genonline_eos_stage

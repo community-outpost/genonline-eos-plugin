@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: MIT
 #include "platform/platform.h"
 
+#if defined(_WIN32)
 #include <windows.h>
+#else
+#include <climits>
+#include <dlfcn.h>
+#endif
 
 namespace genonline_eos
 {
@@ -15,6 +20,13 @@ namespace
 void ModuleAnchor()
 {
 }
+
+} // namespace
+
+#if defined(_WIN32)
+
+namespace
+{
 
 std::string ToUtf8(const wchar_t* text, int length)
 {
@@ -98,6 +110,51 @@ bool RunsUnderWine()
 	const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
 	return ntdll != nullptr && GetProcAddress(ntdll, "wine_get_version") != nullptr;
 }
+
+#else
+
+std::string ThisModulePath()
+{
+	Dl_info info = {};
+	if (dladdr(reinterpret_cast<void*>(&ModuleAnchor), &info) == 0 || info.dli_fname == nullptr)
+	{
+		return std::string();
+	}
+	return std::string(info.dli_fname);
+}
+
+bool ThisModuleFolderIsUsable()
+{
+	const std::string path = ThisModulePath();
+	return !path.empty() && path.size() < PATH_MAX;
+}
+
+void* OpenLibrary(const std::string& path, std::string* error)
+{
+	void* library = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
+	if (library == nullptr && error != nullptr)
+	{
+		const char* reason = dlerror();
+		*error = reason != nullptr ? reason : "dlopen failed";
+	}
+	return library;
+}
+
+void* FindSymbol(void* library, const char* name)
+{
+	if (library == nullptr || name == nullptr)
+	{
+		return nullptr;
+	}
+	return dlsym(library, name);
+}
+
+bool RunsUnderWine()
+{
+	return false;
+}
+
+#endif
 
 } // namespace platform
 } // namespace genonline_eos

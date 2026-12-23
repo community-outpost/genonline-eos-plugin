@@ -64,6 +64,19 @@
         "value": "ClangCL",
         "strategy": "set"
       }
+    },
+    {
+      "name": "linux-x64",
+      "displayName": "Linux x64",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
     }
   ],
   "buildPresets": [
@@ -86,6 +99,10 @@
       "name": "win64-clang",
       "configurePreset": "win64-clang",
       "configuration": "Release"
+    },
+    {
+      "name": "linux-x64",
+      "configurePreset": "linux-x64"
     }
   ],
   "testPresets": [
@@ -117,6 +134,13 @@
       "name": "win64-clang",
       "configurePreset": "win64-clang",
       "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "linux-x64",
+      "configurePreset": "linux-x64",
       "output": {
         "outputOnFailure": true
       }
