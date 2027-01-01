@@ -1,7 +1,12 @@
 // SPDX-License-Identifier: MIT
+// The Win32 adapter of the platform layer.
 #include "platform/platform.h"
 
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
+
+#include <cstdlib>
 
 namespace genonline_eos
 {
@@ -97,6 +102,19 @@ bool RunsUnderWine()
 {
 	const HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
 	return ntdll != nullptr && GetProcAddress(ntdll, "wine_get_version") != nullptr;
+}
+
+std::string EnvironmentVariable(const char* name)
+{
+	char* value = nullptr;
+	size_t length = 0;
+	if (_dupenv_s(&value, &length, name) != 0 || value == nullptr)
+	{
+		return std::string();
+	}
+	std::string result(value);
+	std::free(value);
+	return result;
 }
 
 } // namespace platform

@@ -1,21 +1,14 @@
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.19)
 
-# The plugin links the CRT statically so the game needs no extra runtime for it.
-set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-
 project(genonline_eos LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# The plugin builds for Windows x86, the platform the game ships on, and for Windows x64, with MSVC or clang-cl.
-if (NOT WIN32 OR NOT MSVC OR NOT MSVC_CXX_ARCHITECTURE_ID MATCHES "^(X86|x64)$")
-    message(FATAL_ERROR "genonline_eos builds only for Windows x86 or x64 with MSVC or clang-cl, but this is "
-        "${CMAKE_SYSTEM_NAME} with ${CMAKE_SIZEOF_VOID_P} byte pointers and the ${CMAKE_CXX_COMPILER_ID} compiler. Use a "
-        "win32 or win64 preset, or the x86 or x64 Visual Studio environment.")
-endif()
+# The platform profile checks the compiler and holds every setting that depends on the platform.
+include(cmake/platform-profiles.cmake)
 
 set(GENONLINE_PLUGIN_SDK_DIR "${CMAKE_SOURCE_DIR}/../genonline-plugin-sdk" CACHE PATH "Folder of the GenOnline plugin SDK")
 set(GENONLINE_EOS_SDK_DIR "${CMAKE_SOURCE_DIR}/EOS" CACHE PATH "Folder of the EOS SDK with Include, Lib and Bin")
@@ -42,7 +35,7 @@ include(cmake/EosSdk.cmake)
 
 set(GENONLINE_EOS_STAGE_DIR "${CMAKE_BINARY_DIR}/plugins/genonline_eos")
 
-add_compile_options(/W4 /permissive- /utf-8)
+add_compile_options(${GENONLINE_EOS_COMPILE_OPTIONS})
 
 add_subdirectory(src)
 

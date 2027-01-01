@@ -38,6 +38,11 @@ TEST_CASE(a_missing_symbol_is_null)
 	CHECK(platform::FindSymbol(nullptr, "GenOnlinePlugin_GetApi") == nullptr);
 }
 
+TEST_CASE(an_unset_environment_variable_is_empty)
+{
+	CHECK(platform::EnvironmentVariable("GENONLINE_EOS_TEST_VARIABLE_NOBODY_SETS").empty());
+}
+
 TEST_CASE(peer_handles_cover_the_pointer_range)
 {
 	struct CountingEac : EacBackend

@@ -1,25 +1,24 @@
 # SPDX-License-Identifier: MIT
-# Imports the Windows x86 or x64 EOS SDK library as the target Eos::Sdk.
+# Imports the EOS SDK library that the platform profile names as the target Eos::Sdk.
 
-if (CMAKE_SIZEOF_VOID_P EQUAL 8)
-    set(eosPlatform Win64)
-    set(eosArchitecture x64)
-else()
-    set(eosPlatform Win32)
-    set(eosArchitecture x86)
+set(GENONLINE_EOS_SDK_RUNTIME "${GENONLINE_EOS_SDK_DIR}/${GENONLINE_EOS_SDK_RUNTIME_FILE}")
+set(GENONLINE_EOS_SDK_REQUIRED "${GENONLINE_EOS_SDK_DIR}/Include/eos_sdk.h" "${GENONLINE_EOS_SDK_RUNTIME}")
+if (GENONLINE_EOS_SDK_IMPORT_FILE)
+    set(GENONLINE_EOS_SDK_IMPLIB "${GENONLINE_EOS_SDK_DIR}/${GENONLINE_EOS_SDK_IMPORT_FILE}")
+    list(APPEND GENONLINE_EOS_SDK_REQUIRED "${GENONLINE_EOS_SDK_IMPLIB}")
 endif()
-set(GENONLINE_EOS_SDK_RUNTIME "${GENONLINE_EOS_SDK_DIR}/Bin/EOSSDK-${eosPlatform}-Shipping.dll")
-set(GENONLINE_EOS_SDK_IMPLIB "${GENONLINE_EOS_SDK_DIR}/Lib/EOSSDK-${eosPlatform}-Shipping.lib")
 
-foreach(required "${GENONLINE_EOS_SDK_DIR}/Include/eos_sdk.h" "${GENONLINE_EOS_SDK_RUNTIME}" "${GENONLINE_EOS_SDK_IMPLIB}")
+foreach(required IN LISTS GENONLINE_EOS_SDK_REQUIRED)
     if (NOT EXISTS "${required}")
-        message(FATAL_ERROR "The EOS SDK is incomplete for Windows ${eosArchitecture}: ${required} is missing. Set GENONLINE_EOS_SDK_DIR to a folder with Include, Lib and Bin.")
+        message(FATAL_ERROR "The EOS SDK is incomplete for the ${GENONLINE_PLATFORM} profile: ${required} is missing. Set GENONLINE_EOS_SDK_DIR to a folder with Include, Lib and Bin.")
     endif()
 endforeach()
 
 add_library(eos_sdk SHARED IMPORTED GLOBAL)
 set_target_properties(eos_sdk PROPERTIES
     IMPORTED_LOCATION "${GENONLINE_EOS_SDK_RUNTIME}"
-    IMPORTED_IMPLIB "${GENONLINE_EOS_SDK_IMPLIB}"
     INTERFACE_INCLUDE_DIRECTORIES "${GENONLINE_EOS_SDK_DIR}/Include")
+if (GENONLINE_EOS_SDK_IMPLIB)
+    set_target_properties(eos_sdk PROPERTIES IMPORTED_IMPLIB "${GENONLINE_EOS_SDK_IMPLIB}")
+endif()
 add_library(Eos::Sdk ALIAS eos_sdk)
